@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FC Tournament | GAST Entertainment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Oswald:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">GAST<span> ENTERTAINMENT</span></div>
+            <ul>
+                <li><a href="#prizes">Prizes</a></li>
+                <li><a href="#leaderboard">Leaderboard</a></li>
+                <li><a href="#register">Register</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="hero">
+        <h1>FC 24 TOURNAMENT</h1>
+        <p>Show your skills. Rule the pitch. Win big.</p>
+        <a href="#register" class="btn-main">JOIN THE BATTLE</a>
+    </section>
+
+    <section id="prizes">
+        <h2><i class="fas fa-trophy"></i> PRIZE POOL</h2>
+        <div class="prize-grid">
+            <div class="prize-card gold">
+                <i class="fas fa-crown"></i>
+                <h3>1st Place</h3>
+                <div class="amount">50,000 ETB</div>
+            </div>
+            <div class="prize-card silver">
+                <i class="fas fa-medal"></i>
+                <h3>2nd Place</h3>
+                <div class="amount">20,000 ETB</div>
+            </div>
+            <div class="prize-card bronze">
+                <i class="fas fa-medal"></i>
+                <h3>3rd Place</h3>
+                <div class="amount">10,000 ETB</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="leaderboard">
+        <h2><i class="fas fa-list-ol"></i> LEADERBOARD</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Player</th>
+                        <th>Played</th>
+                        <th>Points</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="register">
+        <div class="reg-container">
+            <h2>REGISTER NOW</h2>
+            <div class="payment-box">
+                <p>Registration Fee: <strong>300 ETB</strong></p>
+                <div class="telebirr-info">
+                    <span>Pay via telebirr to: <strong>0940169159</strong></span>
+                </div>
+            </div>
+            
+            <form id="registrationForm" class="reg-form">
+                <input type="text" id="gamertag" placeholder="PSN Gamer Tag" required>
+                <input type="text" id="transaction_id" placeholder="telebirr Transaction ID" required>
+                <button type="submit">COMPLETE REGISTRATION</button>
+            </form>
+            <p id="msg" style="margin-top:15px; color:#00adb5; font-weight:bold; text-align:center;"></p>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 GAST Entertainment | Addis Ababa, Ethiopia</p>
+    </footer>
+
+    <script>
+        const SHEETDB_URL = 'https://sheetdb.io/api/v1/l4diq6c2xugil';
+
+        // 1. Submit to Google Sheets
+        const form = document.getElementById('registrationForm');
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+            document.getElementById('msg').innerHTML = "Sending...";
+            
+            fetch(SHEETDB_URL, {
+                method : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    "data": [{
+                        "gamertag": document.getElementById('gamertag').value,
+                        "transaction_id": document.getElementById('transaction_id').value,
+                        "status": "no",
+                        "played": 0,
+                        "points": 0
+                    }]
+                })
+            }).then(res => res.json()).then(data => {
+                document.getElementById('msg').innerHTML = "Success! Send your receipt to @painkiler41 on Telegram.";
+                form.reset();
+            });
+        });
+
+        // 2. Load from Google Sheets
+        function loadLeaderboard() {
+            fetch(SHEETDB_URL + "/search?status=yes")
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById("leaderboardBody");
+                tbody.innerHTML = ""; 
+                
+                if(data.length === 0) {
+                    tbody.innerHTML = "<tr><td colspan='4'>No players approved yet.</td></tr>";
+                } else {
+                    data.sort((a, b) => (b.points || 0) - (a.points || 0));
+                    data.forEach((player, index) => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${player.gamertag}</td>
+                                <td>${player.played || 0}</td>
+                                <td>${player.points || 0}</td>
+                            </tr>`;
+                    });
+                }
+            });
+        }
+        loadLeaderboard();
+    </script>
+</body>
+</html>
